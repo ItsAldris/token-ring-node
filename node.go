@@ -20,12 +20,13 @@ const (
 )
 
 type RingNode struct {
-	nextNodeAddr *net.UDPAddr
-	nextNodeConn *net.UDPConn
-	isInit       bool
-	ackReceived  bool
-	token        uint64
-	mu           sync.Mutex
+	nextNodeAddr     *net.UDPAddr
+	nextNodeConn     *net.UDPConn
+	isInit           bool
+	ackReceived      bool
+	token            uint64
+	mu               sync.Mutex
+	channelFaultProb float64
 }
 
 type Message struct {
@@ -165,8 +166,8 @@ func (r *RingNode) sendingToken() {
 }
 
 func (r *RingNode) sendMessage(message Message) {
-	random := rand.Float32()
-	if random < 0.5 {
+	random := rand.Float64()
+	if random < r.channelFaultProb {
 		return // faulty test
 	}
 
